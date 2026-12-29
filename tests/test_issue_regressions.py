@@ -48,6 +48,36 @@ def test_issue_25_click_links_with_https_url():
     assert 'href="https://mermaid-js.github.io/mermaid/#/"' in svg
 
 
+def test_issue_55_flowchart_dagger_entities():
+    """Mermaid's #name; shorthand should produce glyphs in linked labels."""
+    code = """flowchart LR
+        A-->B["B#dagger; (internal link)"]
+        B-->C
+        C-->D["D#ddagger; (external link)"]
+        click B "https://example.org/#section"
+        click D "https://example.org/"
+    """
+    svg = mermaidx.render(code).svg()
+    assert "B† (internal link)" in svg
+    assert "D‡ (external link)" in svg
+    assert 'href="https://example.org/#section"' in svg
+
+
+@pytest.mark.parametrize("entity", ["Dagger", "ddagger"])
+def test_issue_55_svg_labels_measure_the_glyph_instead_of_the_entity(entity):
+    from xml.etree import ElementTree
+
+    def layout(label):
+        config = {"htmlLabels": False, "flowchart": {"htmlLabels": False}}
+        svg = mermaidx.render(f'flowchart LR\nX["A{label} (link)"] --> B', config=config).svg()
+        root = ElementTree.fromstring(svg)
+        runs = [t.text for t in root.findall(".//{*}tspan") if t.text]
+        assert "A‡" in runs
+        return root.get("viewBox"), runs
+
+    assert layout(f"#{entity};") == layout("‡")
+
+
 def test_issue_24_sankey_chart():
     """https://github.com/MohammadRaziei/mermaidx/issues/24
 

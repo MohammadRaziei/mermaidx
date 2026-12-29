@@ -1270,7 +1270,8 @@ function __svgTextItems(root) {
   const items = [{ at: root }];
   const walk = (n) => {
     for (const c of n.childNodes) {
-      if (c.nodeType === 3) items.push({ text: c.textContent, el: n });
+      // Measure the same label text that __serialize writes, before deciding where to wrap it.
+      if (c.nodeType === 3) items.push({ text: __decodeStrayLabelEntities(c.textContent), el: n });
       else if (c.nodeType === 1 && !__BBOX_SKIP.has(c.tagName)) { items.push({ at: c }); walk(c); }
     }
   };
@@ -1670,6 +1671,7 @@ function __escAttr(s) { return __esc(s).replace(/\n/g,"&#10;").replace(/\r/g,"&#
 const _EXTRA_TEXT_ENTITIES = {
   nbsp: "\u00A0", copy: "\u00A9", reg: "\u00AE", trade: "\u2122",
   mdash: "\u2014", ndash: "\u2013", hellip: "\u2026",
+  dagger: "\u2020", Dagger: "\u2021", ddagger: "\u2021",
 };
 function __decodeStrayLabelEntities(s) {
   return String(s).replace(/&([a-zA-Z]+);/g, (m0, name) =>
@@ -1777,8 +1779,7 @@ globalThis.XMLSerializer = XMLSerializer;
 // listed here (e.g. &nbsp; is a real non-breaking space in a label, not visible
 // text that should read "&nbsp;") would pass through unchanged.
 const __NAMED_ENTITIES = {
-  nbsp: "\u00A0", copy: "\u00A9", reg: "\u00AE", trade: "\u2122",
-  mdash: "\u2014", ndash: "\u2013", hellip: "\u2026",
+  ..._EXTRA_TEXT_ENTITIES,
   larr: "\u2190", uarr: "\u2191", rarr: "\u2192", darr: "\u2193",
   deg: "\u00B0", plusmn: "\u00B1", times: "\u00D7", divide: "\u00F7",
   sect: "\u00A7", para: "\u00B6", middot: "\u00B7",
