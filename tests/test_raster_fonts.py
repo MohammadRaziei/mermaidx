@@ -22,6 +22,45 @@ def test_png_uses_the_measured_font_not_the_font_stack_of_the_svg():
     assert mermaidx.svg_to_png(svg, background="#ffffff") == mermaidx.svg_to_png(forced, background="#ffffff")
 
 
+def test_er_diagram_with_hyphenated_entity():
+    """The #54 diagram requires both text metrics and the rasterizer to see the bundled faces."""
+    source = """erDiagram
+        CUSTOMER ||--o{ ORDER : places
+        ORDER ||--|{ LINE-ITEM : contains
+        CUSTOMER }|..|{ DELIVERY-ADDRESS : uses
+    """
+    svg = mermaidx.render(source, backend="js:mermaid").svg()
+    assert ">DELIVERY-ADDRESS<" in svg
+    # Change only the final glyph on the wrapped line, keeping the layout fixed.
+    # If that line is clipped the two images will be identical.
+    changed = svg.replace(">DELIVERY-ADDRESS<", ">DELIVERY-ADDRESX<")
+    assert mermaidx.svg_to_raw(svg)[0] != mermaidx.svg_to_raw(changed)[0]
+
+
+def test_registration_reads_fonts_from_a_unicode_directory(tmp_path, monkeypatch):
+    import novasvg.fonts as fonts
+    from mermaidx._bundled_fonts import register_fonts
+
+    directory = tmp_path / "字体"
+    directory.mkdir()
+    for name in ("DejaVuSans", "DejaVuSans-Bold", "DejaVuSansMono"):
+        (directory / f"{name}.ttf").write_bytes(name.encode())
+
+    faces = {}
+
+    def record(family, bold, italic, data):
+        faces[family, bold, italic] = data
+        return True
+
+    monkeypatch.setattr(fonts, "add_font_face_from_data", record)
+    register_fonts(directory)
+    for family in ("DejaVu Sans", "arial", "sans-serif"):
+        assert faces[family, False, False] == b"DejaVuSans"
+        assert faces[family, True, False] == b"DejaVuSans-Bold"
+    for family in ("monospace", "DejaVu Sans Mono"):
+        assert faces[family, False, False] == b"DejaVuSansMono"
+
+
 def test_code_in_a_label_is_measured_with_the_bundled_monospace_face():
     """<code> takes the generic `monospace` family; mermaidx registers its own DejaVu Sans Mono under that name, so the
     label is as wide as that face says on every host."""
