@@ -23,6 +23,23 @@ Render a Mermaid diagram and return a `Diagram`.
 - `node_spacing`, `rank_spacing`, `aspect_ratio`: layout options of the Rust backends.
 - `raster`: the SVG rasterizer. Only `"novasvg"` is supported. `"resvg"` raises a `ValueError`.
 
+#### Give a label more room
+
+With `js:mermaid`, layout happens before the SVG is drawn to pixels. Passing `width` to `png()` scales the finished drawing, including any existing line breaks. To change how a label fits, pass the diagram's layout settings to `render()`.
+
+For a sequence diagram with a long `loop` label, try wider actors. A loop around a self-message can then have enough space for the whole label including its closing bracket.
+
+```python
+sequence = mermaidx.render(sequence_source, config={"sequence": {"width": 220}})
+```
+
+In a Gantt chart, the task name goes outside a short bar when it cannot fit inside. Set `gantt.useWidth` to match the layout width of the chart you are comparing against. The final PNG can still be a different size.
+
+```python
+chart = mermaidx.render(gantt_source, config={"gantt": {"useWidth": 800}})
+chart.save("chart.png", width=1600)
+```
+
 ### `render_many(sources, *, workers=None, executor="thread", **opts)`
 
 Render a list of sources in parallel and return the `Diagram` objects in the same order. `workers` defaults to the smaller of the number of sources and the CPU count, and is never more than the number of sources. The other options are passed to every diagram. Each returned diagram has its SVG already rendered; one that failed is returned unrendered and raises on `.svg()`.
