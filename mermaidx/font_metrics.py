@@ -26,23 +26,13 @@ per-codepoint advance in font design units.
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 from typing import Optional
 
 import novasvg.fonts as _fonts
 
-_ASSETS_FONTS = Path(__file__).parent / "assets" / "fonts"
-_FAMILY = "DejaVu Sans"
+from mermaidx._bundled_fonts import FAMILY as _FAMILY, register_fonts
 
-# Registered once per process into novasvg's global font-face cache -- same
-# pattern raster.py uses for the paint side, so "DejaVu Sans" resolves to
-# these exact bytes for both layout and paint regardless of what's
-# installed on the host.
-_fonts.add_font_face_from_file(_FAMILY, False, False, str(_ASSETS_FONTS / "DejaVuSans.ttf"))
-_fonts.add_font_face_from_file(_FAMILY, True, False, str(_ASSETS_FONTS / "DejaVuSans-Bold.ttf"))
-# The monospace face novasvg uses for <code> in a label (see the same block in raster.py).
-for _mono in ("monospace", "DejaVu Sans Mono"):
-    _fonts.add_font_face_from_file(_mono, False, False, str(_ASSETS_FONTS / "DejaVuSansMono.ttf"))
+register_fonts()
 
 
 # The f-ligatures novasvg looks for (font_face_init_ligatures() in its render/font.h), longest first.
