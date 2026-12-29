@@ -38,6 +38,20 @@ The output format comes from the extension of `-o`: `.svg`, `.png`, `.jpg`, `.jp
 
 JPEG has no transparency, so the background is white unless you pass `-b`.
 
+For `js:mermaid`, `--width` scales the output after Mermaid has placed the labels. To change the layout, pass a JSON file with `--config`. For example, save the following as `layout.json` to give actors in a sequence diagram more room and lay out Gantt charts at 800 pixels.
+
+```json
+{
+  "sequence": {"width": 220},
+  "gantt": {"useWidth": 800}
+}
+```
+
+```bash
+mermaidx -i sequence.mmd -o sequence.svg --config layout.json
+mermaidx -i gantt.mmd -o gantt.png --config layout.json --width 1600
+```
+
 ## Examples
 
 ```bash

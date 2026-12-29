@@ -336,6 +336,35 @@ def test_gantt_diagram_renders():
     assert 'aria-roledescription="gantt"' in svg
 
 
+def test_sequence_width_gives_a_self_loop_label_room():
+    """#57: keep the closing bracket on the same line as the loop label."""
+    source = """sequenceDiagram
+        Client->>Service: Submit
+        loop enrolmentCheck
+            Service->>Service: Check previous results
+        end
+    """
+    svg = mermaidx.render(source, config={"sequence": {"width": 220}}).svg()
+    assert "[enrolmentCheck]" in svg
+
+
+@pytest.mark.parametrize("width, placement", [(800, "taskTextOutsideRight"), (1000, "taskText")])
+def test_gantt_layout_width_changes_task_label_placement(width, placement):
+    """#58: changing the layout width can move a label into its bar."""
+    from xml.etree import ElementTree
+
+    source = """gantt
+        dateFormat YYYY-MM-DD
+        section Work
+        Completed task :done, one, 2026-01-06, 2026-01-08
+        Next task :two, 2026-01-09, 2026-01-23
+    """
+    svg = mermaidx.render(source, config={"gantt": {"useWidth": width}}).svg()
+    root = ElementTree.fromstring(svg)
+    task = next(el for el in root.iter() if (el.text or "").strip() == "Completed task")
+    assert placement in task.attrib["class"].split()
+
+
 def test_pie_diagram_renders():
     """Regression: mermaid's default-config cloning calls the real
     structuredClone(), which QuickJS doesn't provide at all, so this raised
