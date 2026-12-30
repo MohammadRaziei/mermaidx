@@ -78,6 +78,27 @@ def test_issue_55_svg_labels_measure_the_glyph_instead_of_the_entity(entity):
     assert layout(f"#{entity};") == layout("‡")
 
 
+def test_issue_56_subgraph_title_uses_its_classdef_font_size():
+    """The title's classDef sets 17px even though the diagram defaults to 14px."""
+    from xml.etree import ElementTree
+
+    from mermaidx.font_metrics import get_font
+
+    title = "WHAT IS THE ROOT CAUSE OF THE PROBLEM? ____"
+    code = f"""graph TD
+        subgraph SGTitle ["{title}"]
+            A[Key Variable]
+        end
+        classDef Title font-weight:bold, font-size: 17px;
+        class SGTitle Title;
+    """
+    root = ElementTree.fromstring(mermaidx.render(code).svg())
+    box = next(el for el in root.findall(".//{*}foreignObject") if "".join(el.itertext()) == title)
+    width = get_font("bold").measure(title, 17)["width"]
+    assert float(box.get("width")) == pytest.approx(width, abs=1 / 64)
+    assert float(box.get("height")) == 17 * 1.5
+
+
 def test_issue_24_sankey_chart():
     """https://github.com/MohammadRaziei/mermaidx/issues/24
 
