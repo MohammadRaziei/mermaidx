@@ -1113,6 +1113,8 @@ function __ownCssProp(el, prop) {
   return rule ? rule.trim() : null;
 }
 function __resolveHtmlFontSizePx(el) {
+  // Mermaid's classDef emits e.g. "17px!important". The priority flag is not part of the length.
+  const pixels = value => __pxValue(value && value.replace(/!\s*important\s*$/i, ""));
   // font-size inherits, so the NEAREST ancestor that declares one wins; on a
   // single node inline style outranks the stylesheet. The stylesheet matters:
   // e.g. mermaid's ER theme sets `.edgeLabel .label{font-size:14px}` on the
@@ -1120,9 +1122,9 @@ function __resolveHtmlFontSizePx(el) {
   // at 14px, not the 16px default.
   let n = el;
   while (n && n.nodeType === 1) {
-    const px = __pxValue(__inlineStyleProp(n, "font-size"));
+    const px = pixels(__inlineStyleProp(n, "font-size"));
     if (px !== null) return px;
-    const cssPx = __pxValue(__resolveCssProp(n, "font-size"));
+    const cssPx = pixels(__resolveCssProp(n, "font-size"));
     if (cssPx !== null) return cssPx;
     n = n.parentNode;
   }

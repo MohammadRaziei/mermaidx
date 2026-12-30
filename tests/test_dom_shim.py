@@ -934,6 +934,8 @@ _STYLE_RULE = (
 @pytest.mark.parametrize("setup, size", [
     ("", 16),
     ('lbl.setAttribute("style", "font-size: 20px");', 20),
+    ('lbl.setAttribute("style", "font-size: 17.5px !important");', 17.5),
+    ('lbl.setAttribute("style", "font-size: 2em !important");', 16),
     ('host.setAttribute("style", "font-size: 18px");', 18),                       # inherited from the nearest ancestor
     ('host.setAttribute("style", "font-size: 18px"); lbl.setAttribute("style", "font-size: 22px");', 22),
     ('lbl.setAttribute("style", "font-size: 2em");', 16),                         # not a px length: ignored
